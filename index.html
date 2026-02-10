@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>M7 Executor - Painel de Desenvolvedor</title>
+    <style>
+        body { background-color: #0a0a0a; color: #d4d4d4; font-family: 'Consolas', monospace; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        
+        /* Cabeçalho de Status (Baseado no mem.hpp) */
+        .status-bar { background: #1e1e1e; padding: 5px 15px; border-bottom: 1px solid #333; font-size: 12px; display: flex; gap: 20px; color: #888; }
+        .active { color: #00ff00; }
+
+        /* Interface Principal (Baseada no LuaUI.hpp) */
+        .main-container { display: flex; flex: 1; padding: 20px; gap: 20px; justify-content: center; align-items: flex-start; }
+        
+        .executor-window { width: 500px; background: rgb(50, 50, 50); border-radius: 6px; border: 1px solid #444; box-shadow: 0 10px 30px rgba(0,0,0,0.7); overflow: hidden; }
+        .title-bar { background: #ff0000; color: white; padding: 8px 15px; font-size: 13px; font-weight: bold; display: flex; justify-content: space-between; }
+
+        .editor-area { padding: 15px; }
+        textarea { width: 100%; height: 220px; background: rgb(33, 33, 33); color: #ba8baf; border: none; padding: 10px; font-family: 'Ubuntu Mono', monospace; font-size: 14px; border-radius: 4px; outline: none; box-sizing: border-box; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .btn-exe { background: rgb(63, 190, 93); color: #000; }
+        .btn-clr { background: rgb(144, 0, 0); color: white; }
+
+        /* Consola de Logs (Baseada no native-lib.cpp) */
+        .console-log { width: 400px; background: #000; border: 1px solid #333; height: 350px; padding: 10px; font-size: 11px; overflow-y: auto; color: #aaa; }
+        .log-entry { margin-bottom: 5px; border-left: 2px solid #555; padding-left: 5px; }
+        .log-hex { color: #569cd6; }
+        .log-warn { color: #dcdcaa; }
+    </style>
+</head>
+<body>
+
+    <div class="status-bar">
+        <span>Target: <b class="active">libroblox.so</b></span>
+        <span>Base: <b id="baseAddr">0x00000000</b></span>
+        <span>Identity: <b class="active">8</b></span>
+        <span>Encoder: <b class="active">227x</b></span>
+    </div>
+
+    <div class="main-container">
+        <div class="executor-window">
+            <div class="title-bar">
+                <span>M7 EXECUTOR v2.555.874</span>
+                <span>[32-BIT]</span>
+            </div>
+            <div class="editor-area">
+                <textarea id="luaInput" placeholder="-- Insira seu script aqui...&#10;print('M7 Injetado!')"></textarea>
+                <div class="btn-group">
+                    <button class="btn-exe" onclick="simulateExecute()">Execute</button>
+                    <button class="btn-clr" onclick="document.getElementById('luaInput').value=''">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="console-log" id="console">
+            <div class="log-entry">[DEBUG] Initing M7 EntryPoint...</div>
+        </div>
+    </div>
+
+    <script>
+        const log = (msg, type) => {
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            if(type === 'warn') div.classList.add('log-warn');
+            div.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            const consoleDiv = document.getElementById('console');
+            consoleDiv.appendChild(div);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        };
+
+        // Simulação do native-lib.cpp e hooks.hpp
+        setTimeout(() => {
+            document.getElementById('baseAddr').innerText = "0xB4000000";
+            log("Library <span class='log-hex'>libroblox.so</span> found at 0xB4000000");
+            log("DobbyHook: StartScript hooked at <span class='log-hex'>0x12C993D</span>");
+            log("Luau environment initialized with identity <b style='color:white'>8</b>");
+        }, 1000);
+
+        function simulateExecute() {
+            const code = document.getElementById('luaInput').value;
+            log(`Compiling bytecode (Encoder: 227)...`);
+            setTimeout(() => {
+                log(`Calling <span class='log-hex'>rspawn</span> with bytecode size: ${code.length * 2} bytes`);
+                log(`ScriptContext executed successfully!`, 'warn');
+            }, 800);
+        }
+    </script>
+</body>
+</html>
